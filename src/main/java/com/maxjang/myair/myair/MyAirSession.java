@@ -1,4 +1,4 @@
-package com.maxjang.sleepstyle.sleepstyle;
+package com.maxjang.myair.myair;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -13,20 +13,18 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class SleepStyleSession implements Serializable {
+public class MyAirSession implements Serializable {
 
 	@Serial
 	private static final long serialVersionUID = 1L;
 
-	public static final String SESSION_ATTRIBUTE = "sleepStyleSession";
+	public static final String SESSION_ATTRIBUTE = "myAirSession";
 
 	private String email;
-	private String cookieHeader;
 	private String accessToken;
-	private String clientId;
-	private String metricId;
-	private String serialNumber;
-	private String patientKnowledge;
+	private String refreshToken;
+	private String idToken;
+	private Instant expiresAt;
 	private Instant authenticatedAt;
 
 	/**
@@ -35,16 +33,7 @@ public class SleepStyleSession implements Serializable {
 	 * @return 자격 보유 여부
 	 */
 	public boolean hasCredentials() {
-		return hasText(accessToken) || hasText(cookieHeader);
-	}
-
-	/**
-	 * 지표 API 식별자 보유 여부 확인
-	 *
-	 * @return 지표 API 식별자 보유 여부
-	 */
-	public boolean hasMetricIdentifiers() {
-		return hasText(metricId) && hasText(serialNumber) && hasText(patientKnowledge);
+		return hasText(accessToken) && (expiresAt == null || expiresAt.isAfter(Instant.now()));
 	}
 
 	/**

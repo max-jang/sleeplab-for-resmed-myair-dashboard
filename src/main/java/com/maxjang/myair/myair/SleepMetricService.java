@@ -1,4 +1,4 @@
-package com.maxjang.sleepstyle.sleepstyle;
+package com.maxjang.myair.myair;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -10,26 +10,26 @@ import org.springframework.stereotype.Service;
 @Service
 public class SleepMetricService {
 
-	private final SleepStyleClient client;
+	private final MyAirClient client;
 
 	/**
 	 * 수면 지표 서비스 생성
 	 *
-	 * @param client SleepStyle 지표 클라이언트
+	 * @param client ResMed 지표 클라이언트
 	 */
-	public SleepMetricService(SleepStyleClient client) {
+	public SleepMetricService(MyAirClient client) {
 		this.client = client;
 	}
 
 	/**
-	 * SleepStyle API 기반 지표 조회
+	 * ResMed myAir API 기반 지표 조회
 	 *
 	 * @param since 시작일
 	 * @param endDate 종료일
-	 * @param session SleepStyle 세션
+	 * @param session ResMed 세션
 	 * @return 지표 응답
 	 */
-	public MetricsResponse getMetrics(LocalDate since, LocalDate endDate, SleepStyleSession session) {
+	public MetricsResponse getMetrics(LocalDate since, LocalDate endDate, MyAirSession session) {
 		List<SleepMetric> metrics = sorted(client.fetchMetrics(since, endDate, session));
 		return new MetricsResponse(metrics, SleepSummary.from(metrics), "api", Instant.now());
 	}

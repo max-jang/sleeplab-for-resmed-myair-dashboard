@@ -6,7 +6,7 @@ plugins {
 
 group = 'com.maxjang'
 version = '1.0.0'
-description = 'SleepLab for SleepStyle dashboard'
+description = 'SleepLab for ResMed myAir dashboard'
 
 java {
 	toolchain {
@@ -41,5 +41,5 @@ tasks.named('test') {
 }
 
 tasks.named('bootJar') {
-	archiveFileName = 'sleepstyle-dashboard.jar'
+	archiveFileName = 'myair-dashboard.jar'
 }

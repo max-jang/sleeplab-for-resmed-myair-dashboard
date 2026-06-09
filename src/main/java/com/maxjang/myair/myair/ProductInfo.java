@@ -1,4 +1,4 @@
-package com.maxjang.sleepstyle.dashboard;
+package com.maxjang.myair.myair;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,8 +9,8 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class LoginForm {
+public class ProductInfo {
 
-	private String email;
-	private String password;
+	private String modelName;
+	private String imageUrl;
 }

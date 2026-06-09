@@ -1,4 +1,4 @@
-package com.maxjang.sleepstyle.config;
+package com.maxjang.myair.config;
 
 import java.util.Locale;
 
@@ -20,7 +20,7 @@ public class I18nConfig implements WebMvcConfigurer {
 	 */
 	@Bean
 	public LocaleResolver localeResolver() {
-		CookieLocaleResolver resolver = new CookieLocaleResolver("sleepstyle-locale");
+		CookieLocaleResolver resolver = new CookieLocaleResolver("myair-locale");
 		resolver.setDefaultLocale(Locale.ENGLISH);
 		resolver.setDefaultLocaleFunction(request -> Locale.ENGLISH);
 		return resolver;

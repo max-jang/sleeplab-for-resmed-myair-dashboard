@@ -1,6 +1,6 @@
 spring:
   application:
-    name: sleeplab-for-sleepstyle-dashboard
+    name: sleeplab-for-resmed-myair-dashboard
   thymeleaf:
     cache: false
   messages:
@@ -14,12 +14,25 @@ server:
         http-only: true
         same-site: strict
 
-sleepstyle:
+myair:
   api:
-    base-url: ${SLEEPSTYLE_API_BASE_URL:https://sleepstyle-api.fphcare.com/api/v1}
-    web-url: ${SLEEPSTYLE_WEB_URL:https://sleepstyle.fphcare.com}
-    product-family: ${SLEEPSTYLE_PRODUCT_FAMILY:SleepStyle}
-    product-model: ${SLEEPSTYLE_PRODUCT_MODEL:Auto}
-    product-culture: ${SLEEPSTYLE_PRODUCT_CULTURE:en-US}
-    utc-offset: ${SLEEPSTYLE_UTC_OFFSET:9}
-    origin: https://sleepstyle.fphcare.com
+    authn-url: ${MYAIR_AUTHN_URL:https://id.resmed.com/api/v1/authn?}
+    authorize-url: ${MYAIR_AUTHORIZE_URL:https://id.resmed.com/oauth2/aus4ccsxvnidQgLmA297/v1/authorize}
+    token-url: ${MYAIR_TOKEN_URL:https://id.resmed.com/oauth2/aus4ccsxvnidQgLmA297/v1/token?}
+    graphql-url: ${MYAIR_GRAPHQL_URL:https://graphql.prd.hyperdrive.myair.resmed.com/graphql}
+    client-id: ${MYAIR_CLIENT_ID:0oa4ccq1v413ypROi297}
+    redirect-uri: ${MYAIR_REDIRECT_URI:myair:/callback}
+    scope: ${MYAIR_SCOPE:openid offline_access}
+    country: ${MYAIR_COUNTRY:KR}
+    language: ${MYAIR_LANGUAGE:ko}
+    product: ${MYAIR_PRODUCT:myAir APAC}
+    app-version: ${MYAIR_APP_VERSION:5.0.1}
+    device-token: ${MYAIR_DEVICE_TOKEN:}
+    handset-id: ${MYAIR_HANDSET_ID:00000000000000000000000000000000}
+    handset-model: ${MYAIR_HANDSET_MODEL:iPhone}
+    handset-platform: ${MYAIR_HANDSET_PLATFORM:iOS}
+    handset-os-version: ${MYAIR_HANDSET_OS_VERSION:iOS 27.0.0}
+    accept-language: ${MYAIR_ACCEPT_LANGUAGE:ko-KR,ko;q=0.9}
+    time-zone: ${MYAIR_TIME_ZONE:Asia/Seoul}
+    api-key: ${MYAIR_API_KEY:}
+    user-agent: ${MYAIR_USER_AGENT:myAir/6464.33.354 CFNetwork/3886.100.1 Darwin/27.0.0}

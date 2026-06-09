@@ -1,16 +1,16 @@
-package com.maxjang.sleepstyle.dashboard;
+package com.maxjang.myair.dashboard;
 
 import java.time.LocalDate;
 
-import com.maxjang.sleepstyle.config.SecurityTokens;
-import com.maxjang.sleepstyle.sleepstyle.LoginException;
-import com.maxjang.sleepstyle.sleepstyle.MetricsResponse;
-import com.maxjang.sleepstyle.sleepstyle.ProductInfo;
-import com.maxjang.sleepstyle.sleepstyle.SleepStyleClient;
-import com.maxjang.sleepstyle.sleepstyle.SleepStyleLoginService;
-import com.maxjang.sleepstyle.sleepstyle.SleepMetricService;
-import com.maxjang.sleepstyle.sleepstyle.SleepStyleProductClient;
-import com.maxjang.sleepstyle.sleepstyle.SleepStyleSession;
+import com.maxjang.myair.config.SecurityTokens;
+import com.maxjang.myair.myair.LoginException;
+import com.maxjang.myair.myair.MetricsResponse;
+import com.maxjang.myair.myair.ProductInfo;
+import com.maxjang.myair.myair.MyAirClient;
+import com.maxjang.myair.myair.MyAirLoginService;
+import com.maxjang.myair.myair.SleepMetricService;
+import com.maxjang.myair.myair.MyAirProductClient;
+import com.maxjang.myair.myair.MyAirSession;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -33,25 +33,25 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class DashboardController {
 
 	private final SleepMetricService sleepMetricService;
-	private final SleepStyleClient sleepStyleClient;
-	private final SleepStyleLoginService loginService;
-	private final SleepStyleProductClient productClient;
+	private final MyAirClient myAirClient;
+	private final MyAirLoginService loginService;
+	private final MyAirProductClient productClient;
 
 	/**
 	 * 대시보드 컨트롤러 의존성 주입
 	 *
 	 * @param sleepMetricService 수면 지표 서비스
-	 * @param sleepStyleClient SleepStyle 지표 클라이언트
-	 * @param loginService SleepStyle 로그인 서비스
-	 * @param productClient SleepStyle 제품 클라이언트
+	 * @param myAirClient myAir 지표 클라이언트
+	 * @param loginService myAir 로그인 서비스
+	 * @param productClient myAir 제품 클라이언트
 	 */
 	public DashboardController(
 			SleepMetricService sleepMetricService,
-			SleepStyleClient sleepStyleClient,
-			SleepStyleLoginService loginService,
-			SleepStyleProductClient productClient) {
+			MyAirClient myAirClient,
+			MyAirLoginService loginService,
+			MyAirProductClient productClient) {
 		this.sleepMetricService = sleepMetricService;
-		this.sleepStyleClient = sleepStyleClient;
+		this.myAirClient = myAirClient;
 		this.loginService = loginService;
 		this.productClient = productClient;
 	}
@@ -76,14 +76,14 @@ public class DashboardController {
 	 */
 	@GetMapping("/")
 	public String dashboard(Model model, HttpSession session) {
-		SleepStyleSession sleepStyleSession = sleepStyleSession(session);
-		if (!sleepStyleClient.hasCredentials(sleepStyleSession)) {
+		MyAirSession myAirSession = myAirSession(session);
+		if (!myAirClient.hasCredentials(myAirSession)) {
 			return "redirect:/auth/login";
 		}
 		LocalDate today = LocalDate.now();
 		model.addAttribute("defaultSince", today.minusDays(14));
 		model.addAttribute("defaultEndDate", today);
-		model.addAttribute("loginEmail", sleepStyleSession == null ? "" : sleepStyleSession.displayEmail());
+		model.addAttribute("loginEmail", myAirSession == null ? "" : myAirSession.displayEmail());
 		return "dashboard";
 	}
 
@@ -102,7 +102,7 @@ public class DashboardController {
 	}
 
 	/**
-	 * SleepStyle 로그인 요청 처리
+	 * myAir 로그인 요청 처리
 	 *
 	 * @param loginForm 로그인 폼
 	 * @param request HTTP 요청
@@ -115,14 +115,14 @@ public class DashboardController {
 			HttpServletRequest request,
 			RedirectAttributes redirectAttributes) {
 		try {
-			SleepStyleSession sleepStyleSession = loginService.login(loginForm.getEmail(), loginForm.getPassword());
+			MyAirSession myAirSession = loginService.login(loginForm.getEmail(), loginForm.getPassword());
 			HttpSession previousSession = request.getSession(false);
 			if (previousSession != null) {
 				previousSession.invalidate();
 			}
 			HttpSession session = request.getSession(true);
 			SecurityTokens.rotateCsrfToken(session);
-			session.setAttribute(SleepStyleSession.SESSION_ATTRIBUTE, sleepStyleSession);
+			session.setAttribute(MyAirSession.SESSION_ATTRIBUTE, myAirSession);
 			return "redirect:/";
 		}
 		catch (LoginException ex) {
@@ -133,7 +133,7 @@ public class DashboardController {
 	}
 
 	/**
-	 * SleepStyle 세션 로그아웃 처리
+	 * myAir 세션 로그아웃 처리
 	 *
 	 * @param session HTTP 세션
 	 * @return 리다이렉트 경로
@@ -158,22 +158,22 @@ public class DashboardController {
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate since,
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
 			HttpSession session) {
-		SleepStyleSession sleepStyleSession = sleepStyleSession(session);
-		if (!sleepStyleClient.hasCredentials(sleepStyleSession)) {
-			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "SleepStyle login is required.");
+		MyAirSession myAirSession = myAirSession(session);
+		if (!myAirClient.hasCredentials(myAirSession)) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "myAir login is required.");
 		}
-		if (!sleepStyleClient.canFetch(sleepStyleSession)) {
+		if (!myAirClient.canFetch(myAirSession)) {
 			throw new ResponseStatusException(
 					HttpStatus.BAD_REQUEST,
-					"SleepStyle metric settings are incomplete: " + sleepStyleClient.missingMetricSettings(sleepStyleSession));
+					"myAir metric settings are incomplete: " + myAirClient.missingMetricSettings(myAirSession));
 		}
 		LocalDate effectiveEndDate = endDate == null ? LocalDate.now() : endDate;
 		LocalDate effectiveSince = since == null ? effectiveEndDate.minusDays(14) : since;
-		return sleepMetricService.getMetrics(effectiveSince, effectiveEndDate, sleepStyleSession);
+		return sleepMetricService.getMetrics(effectiveSince, effectiveEndDate, myAirSession);
 	}
 
 	/**
-	 * SleepStyle 제품 정보 조회 처리
+	 * myAir 제품 정보 조회 처리
 	 *
 	 * @param session HTTP 세션
 	 * @return 제품 정보
@@ -181,11 +181,16 @@ public class DashboardController {
 	@ResponseBody
 	@GetMapping("/api/product")
 	public ProductInfo product(HttpSession session) {
-		SleepStyleSession sleepStyleSession = sleepStyleSession(session);
-		if (!sleepStyleClient.hasCredentials(sleepStyleSession)) {
-			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "SleepStyle login is required.");
+		MyAirSession myAirSession = myAirSession(session);
+		if (!myAirClient.hasCredentials(myAirSession)) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "myAir login is required.");
 		}
-		return productClient.fetchProduct(sleepStyleSession);
+		if (!myAirClient.canFetch(myAirSession)) {
+			throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST,
+					"myAir API settings are incomplete: " + myAirClient.missingMetricSettings(myAirSession));
+		}
+		return productClient.fetchProduct(myAirSession);
 	}
 
 	/**
@@ -197,11 +202,11 @@ public class DashboardController {
 	@ResponseBody
 	@GetMapping("/api/auth/status")
 	public AuthStatus authStatus(HttpSession session) {
-		SleepStyleSession sleepStyleSession = sleepStyleSession(session);
+		MyAirSession myAirSession = myAirSession(session);
 		return new AuthStatus(
-				sleepStyleClient.hasCredentials(sleepStyleSession),
-				sleepStyleClient.canFetch(sleepStyleSession),
-				sleepStyleSession == null ? "" : sleepStyleSession.displayEmail());
+				myAirClient.hasCredentials(myAirSession),
+				myAirClient.canFetch(myAirSession),
+				myAirSession == null ? "" : myAirSession.displayEmail());
 	}
 
 	/**
@@ -219,13 +224,27 @@ public class DashboardController {
 	}
 
 	/**
-	 * HTTP 세션의 SleepStyle 세션 추출
+	 * myAir API 호출 예외 응답 생성
+	 *
+	 * @param ex myAir API 예외
+	 * @return API 오류 응답
+	 */
+	@ResponseBody
+	@ExceptionHandler(IllegalStateException.class)
+	public ResponseEntity<ApiError> apiError(IllegalStateException ex) {
+		return ResponseEntity
+				.status(HttpStatus.BAD_GATEWAY)
+				.body(new ApiError(HttpStatus.BAD_GATEWAY.value(), ex.getMessage()));
+	}
+
+	/**
+	 * HTTP 세션의 myAir 세션 추출
 	 *
 	 * @param session HTTP 세션
-	 * @return SleepStyle 세션
+	 * @return myAir 세션
 	 */
-	private SleepStyleSession sleepStyleSession(HttpSession session) {
-		Object value = session.getAttribute(SleepStyleSession.SESSION_ATTRIBUTE);
-		return value instanceof SleepStyleSession sleepStyleSession ? sleepStyleSession : null;
+	private MyAirSession myAirSession(HttpSession session) {
+		Object value = session.getAttribute(MyAirSession.SESSION_ATTRIBUTE);
+		return value instanceof MyAirSession myAirSession ? myAirSession : null;
 	}
 }

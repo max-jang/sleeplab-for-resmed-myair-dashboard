@@ -1,4 +1,4 @@
-package com.maxjang.sleepstyle.config;
+package com.maxjang.myair.config;
 
 import java.io.IOException;
 import java.util.Set;
@@ -52,7 +52,7 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
 		response.setHeader("Referrer-Policy", "no-referrer");
 		response.setHeader(
 				"Content-Security-Policy",
-				"default-src 'self'; script-src 'self' blob:; script-src-elem 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+				"default-src 'self'; script-src 'self' blob:; script-src-elem 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://assets.prd.hyperdrive.myair.resmed.com; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
 	}
 
 	/**

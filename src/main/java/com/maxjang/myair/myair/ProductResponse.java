@@ -1,4 +1,4 @@
-package com.maxjang.sleepstyle.sleepstyle;
+package com.maxjang.myair.myair;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

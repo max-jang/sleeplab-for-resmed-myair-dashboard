@@ -1,4 +1,4 @@
-package com.maxjang.sleepstyle.sleepstyle;
+package com.maxjang.myair.myair;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,7 +15,12 @@ public class SleepSummary {
 	private double averageAhi;
 	private double averageLeak;
 	private double averageHours;
-	private double complianceRate;
+	private double averageSleepScore;
+	private double averageUsageScore;
+	private double averageAhiScore;
+	private double averageMaskScore;
+	private double averageLeakScore;
+	private double averageMaskPairCount;
 	private int highLeakDays;
 	private int lowUsageDays;
 
@@ -27,31 +32,39 @@ public class SleepSummary {
 	 */
 	public static SleepSummary from(Iterable<SleepMetric> metrics) {
 		int days = 0;
-		int compliantDays = 0;
 		int highLeakDays = 0;
 		int lowUsageDays = 0;
 		double ahi = 0;
 		double leak = 0;
 		double hours = 0;
+		double sleepScore = 0;
+		double usageScore = 0;
+		double ahiScore = 0;
+		double maskScore = 0;
+		double leakScore = 0;
+		double maskPairCount = 0;
 
 		for (SleepMetric metric : metrics) {
 			days++;
 			ahi += metric.getAveAhi();
 			leak += metric.getAverageLeak();
 			hours += metric.getTotalHours();
-			if (metric.getTotalHours() >= 4.0 && !metric.isLowCompliedTime()) {
-				compliantDays++;
-			}
+			sleepScore += metric.getSleepScore();
+			usageScore += metric.getUsageScore();
+			ahiScore += metric.getAhiScore();
+			maskScore += metric.getMaskScore();
+			leakScore += metric.getLeakScore();
+			maskPairCount += metric.getMaskPairCount();
 			if (metric.isHighLeak()) {
 				highLeakDays++;
 			}
-			if (metric.isLowCompliedTime()) {
+			if (metric.isLowUsage()) {
 				lowUsageDays++;
 			}
 		}
 
 		if (days == 0) {
-			return new SleepSummary(0, 0, 0, 0, 0, 0, 0);
+			return new SleepSummary(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 		}
 
 		return new SleepSummary(
@@ -59,7 +72,12 @@ public class SleepSummary {
 				round1(ahi / days),
 				round1(leak / days),
 				round1(hours / days),
-				round1(compliantDays * 100.0 / days),
+				round1(sleepScore / days),
+				round1(usageScore / days),
+				round1(ahiScore / days),
+				round1(maskScore / days),
+				round1(leakScore / days),
+				round1(maskPairCount / days),
 				highLeakDays,
 				lowUsageDays);
 	}

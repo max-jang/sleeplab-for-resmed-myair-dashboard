@@ -1,4 +1,4 @@
-package com.maxjang.sleepstyle.dashboard;
+package com.maxjang.myair.dashboard;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,8 +9,8 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class ApiError {
+public class LoginForm {
 
-	private int status;
-	private String message;
+	private String email;
+	private String password;
 }

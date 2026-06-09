@@ -1,4 +1,4 @@
-package com.maxjang.sleepstyle.sleepstyle;
+package com.maxjang.myair.myair;
 
 import java.time.Instant;
 import java.util.List;

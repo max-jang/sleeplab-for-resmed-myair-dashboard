@@ -1,4 +1,4 @@
-package com.maxjang.sleepstyle.config;
+package com.maxjang.myair.config;
 
 import java.security.SecureRandom;
 import java.util.Base64;

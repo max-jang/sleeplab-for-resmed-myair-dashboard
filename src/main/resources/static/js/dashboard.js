@@ -12,11 +12,12 @@ document.addEventListener('DOMContentLoaded', () => {
 	applyStoredTheme();
 	applyTherapyDateDefaults();
 	registerChartPlugins();
-	document.getElementById('themeToggle').addEventListener('click', toggleTheme);
 	document.getElementById('languageSelect').addEventListener('change', changeLanguage);
 	document.getElementById('refreshButton').addEventListener('click', loadDashboard);
+	document.getElementById('sidebarToggle').addEventListener('click', toggleSidebar);
 	document.getElementById('syncHintButton').addEventListener('click', toggleSyncHint);
 	document.querySelectorAll('.tab-button').forEach((button) => button.addEventListener('click', activateTab));
+	document.querySelectorAll('.side-button[data-side-target]').forEach((button) => button.addEventListener('click', activateSideNav));
 	loadDashboard();
 });
 
@@ -42,11 +43,12 @@ async function loadProduct() {
 				window.location.href = '/auth/login';
 				return;
 			}
-			throw new Error(`HTTP ${response.status}`);
+			throw new Error(await errorMessage(response));
 		}
 		state.product = await response.json();
 	}
 	catch (error) {
+		showDashboardError(error.message);
 		console.error(error);
 	}
 }
@@ -67,12 +69,14 @@ async function loadMetrics() {
 		}
 		state.response = await response.json();
 		state.metrics = state.response.metrics || [];
+		clearDashboardError();
 		renderDashboard();
 	}
 	catch (error) {
 		const sourceBadge = document.getElementById('sourceBadge');
-		sourceBadge.textContent = labels.error;
+		sourceBadge.textContent = `${labels.error} ${error.message}`;
 		sourceBadge.title = error.message;
+		showDashboardError(error.message);
 		showDashboardContent();
 		console.error(error);
 	}
@@ -89,22 +93,32 @@ async function errorMessage(response) {
 }
 
 function renderProduct() {
-	const since = document.getElementById('sinceInput').value;
 	const product = state.product || {};
-	document.getElementById('deviceModel').textContent = product.modelName || 'SleepStyle Auto';
-	document.getElementById('therapyStart').textContent = product.startDate ? formatLongDate(product.startDate) : formatLongDate(since);
+	const deviceImage = document.getElementById('deviceImage');
+	const deviceFallback = document.getElementById('deviceFallback');
+	document.getElementById('deviceModel').textContent = product.modelName || 'ResMed myAir';
+	if (product.imageUrl) {
+		deviceImage.src = product.imageUrl;
+		deviceImage.hidden = false;
+		deviceFallback.hidden = true;
+	}
+	else {
+		deviceImage.removeAttribute('src');
+		deviceImage.hidden = true;
+		deviceFallback.hidden = false;
+	}
 }
 
 function renderDashboard() {
 	showDashboardContent();
 	const summary = state.response.summary;
-	const score = therapyScore(summary);
+	const score = Math.round(summary.averageSleepScore || averageMetricValue(state.metrics, metricSleepScore));
 	document.getElementById('avgAhi').textContent = fixed(summary.averageAhi);
 	document.getElementById('avgHours').textContent = `${fixed(summary.averageHours)}h`;
 	document.getElementById('avgLeak').textContent = `${fixed(summary.averageLeak)}`;
-	document.getElementById('compliance').textContent = `${fixed(summary.complianceRate)}%`;
-	document.getElementById('highLeakDays').textContent = summary.highLeakDays;
-	document.getElementById('lowUsageDays').textContent = summary.lowUsageDays;
+	document.getElementById('usageScoreAvg').textContent = fixed(summary.averageUsageScore);
+	document.getElementById('maskScoreAvg').textContent = fixed(summary.averageMaskScore);
+	document.getElementById('leakScoreAvg').textContent = fixed(summary.averageLeakScore);
 	document.getElementById('scoreValue').textContent = score;
 	document.getElementById('scoreRing').style.setProperty('--meter', `${score}%`);
 	document.getElementById('ahiRing').style.setProperty('--meter', `${Math.max(0, 100 - Math.min(summary.averageAhi * 10, 100))}%`);
@@ -113,10 +127,27 @@ function renderDashboard() {
 	document.getElementById('sourceBadge').textContent = `${labels.labelSource}: ${labels.sourceApi}`;
 
 	renderTable();
-	renderNhisCompliance();
 	renderCharts();
 	renderProduct();
 	resizeCharts();
+}
+
+function showDashboardError(message) {
+	const error = document.getElementById('dashboardError');
+	if (!error) {
+		return;
+	}
+	error.textContent = `${labels.error} ${message}`;
+	error.hidden = false;
+}
+
+function clearDashboardError() {
+	const error = document.getElementById('dashboardError');
+	if (!error) {
+		return;
+	}
+	error.textContent = '';
+	error.hidden = true;
 }
 
 function showDashboardSkeleton() {
@@ -145,8 +176,6 @@ function renderCharts() {
 	const metrics = state.metrics;
 	const dates = metrics.map((item) => formatDate(metricDate(item)));
 	const colors = getChartColors();
-	const compliant = metrics.filter((item) => metricHours(item) >= 4 && !metricLowUsage(item)).length;
-	const notCompliant = Math.max(metrics.length - compliant, 0);
 	const scores = metrics.map((item) => nightlyScore(item));
 
 	state.charts.hours = new Chart(document.getElementById('hoursChart'), {
@@ -218,32 +247,80 @@ function renderCharts() {
 	});
 
 	state.charts.score = new Chart(document.getElementById('scoreChart'), {
-		type: 'bar',
+		type: 'line',
 		data: {
 			labels: dates,
 			datasets: [
 				{
 					label: labels.labelScore,
 					data: scores,
-					backgroundColor: scores.map((score) => score >= 70 ? colors.mint : score >= 50 ? colors.gold : colors.coral),
-					borderRadius: 4,
-					maxBarThickness: 24
+					borderColor: colors.mint,
+					backgroundColor: gradient('scoreChart', colors.mint),
+					fill: true,
+					tension: 0.38,
+					pointRadius: 2
 				}
 			]
 		},
 		options: chartOptions({ scales: { y: { ...axisOptions(colors, true), max: 100 } } })
 	});
 
-	state.charts.humidity = new Chart(document.getElementById('humidityChart'), {
+	state.charts.scoreBreakdown = new Chart(document.getElementById('scoreBreakdownChart'), {
 		type: 'line',
 		data: {
 			labels: dates,
 			datasets: [
 				{
-					label: labels.labelHumidity,
-					data: metrics.map((item) => metricHumidity(item)),
+					label: labels.labelUsageScore,
+					data: metrics.map((item) => metricUsageScore(item)),
 					borderColor: colors.blue,
-					backgroundColor: gradient('humidityChart', colors.blue),
+					backgroundColor: colors.blue,
+					tension: 0.36,
+					pointRadius: 2
+				},
+				{
+					label: labels.labelAhiScore,
+					data: metrics.map((item) => metricAhiScore(item)),
+					borderColor: colors.mint,
+					backgroundColor: colors.mint,
+					tension: 0.36,
+					pointRadius: 2
+				},
+				{
+					label: labels.labelMaskScore,
+					data: metrics.map((item) => metricMaskScore(item)),
+					borderColor: colors.gold,
+					backgroundColor: colors.gold,
+					tension: 0.36,
+					pointRadius: 2
+				},
+				{
+					label: labels.labelLeakScore,
+					data: metrics.map((item) => metricLeakScore(item)),
+					borderColor: colors.coral,
+					backgroundColor: colors.coral,
+					tension: 0.36,
+					pointRadius: 2
+				}
+			]
+		},
+		options: chartOptions({
+			scales: {
+				y: { ...axisOptions(colors, true), max: 100 }
+			}
+		})
+	});
+
+	state.charts.maskPair = new Chart(document.getElementById('maskPairChart'), {
+		type: 'line',
+		data: {
+			labels: dates,
+			datasets: [
+				{
+					label: labels.labelMaskPairCount,
+					data: metrics.map((item) => metricMaskPairCount(item)),
+					borderColor: colors.blue,
+					backgroundColor: gradient('maskPairChart', colors.blue),
 					fill: true,
 					tension: 0.34,
 					pointRadius: 3
@@ -251,23 +328,6 @@ function renderCharts() {
 			]
 		},
 		options: chartOptions({ scales: { y: axisOptions(colors, true) } })
-	});
-
-	state.charts.compliance = new Chart(document.getElementById('complianceChart'), {
-		type: 'doughnut',
-		data: {
-			labels: [labels.labelCompliant, labels.labelNotCompliant],
-			datasets: [
-				{
-					data: [compliant, notCompliant],
-					backgroundColor: [colors.blue, colors.coral],
-					borderColor: colors.panel,
-					borderWidth: 5,
-					hoverOffset: 4
-				}
-			]
-		},
-		options: chartOptions({ cutout: '66%' })
 	});
 }
 
@@ -278,7 +338,7 @@ function renderTable() {
 	if (state.metrics.length === 0) {
 		const row = document.createElement('tr');
 		const cell = document.createElement('td');
-		cell.colSpan = 5;
+		cell.colSpan = 8;
 		cell.textContent = labels.empty;
 		row.append(cell);
 		body.append(row);
@@ -289,88 +349,16 @@ function renderTable() {
 		const row = document.createElement('tr');
 		row.append(
 			cell(formatDate(metricDate(metric))),
-			cell(`${fixed(metricHours(metric))}h`),
-			cell(fixed(metricAhi(metric))),
-			cell(fixed(metricLeak(metric))),
-			statusCell(metric)
+			scoreCell(nightlyScore(metric)),
+			unitCell(fixed(metricAhi(metric)), 'events/hr'),
+			unitCell(formatHours(metricHours(metric)), 'hrs'),
+			scoreCell(metricUsageScore(metric)),
+			scoreCell(metricMaskScore(metric)),
+			scoreCell(metricLeakScore(metric)),
+			unitCell(fixed(metricLeak(metric)), 'L/min')
 		);
 		body.append(row);
 	}
-}
-
-function renderNhisCompliance() {
-	const result = nhisCompliance();
-	const status = document.getElementById('nhisStatus');
-	const progressBar = document.getElementById('nhisProgressBar');
-	status.className = result.passed ? 'pill pill-good' : 'pill pill-warn';
-	status.textContent = result.passed ? labels.labelNhisPass : (result.finished ? labels.labelNhisFail : labels.labelNhisProgress);
-	document.getElementById('nhisPeriod').textContent = `${formatDate(result.periodStart)} - ${formatDate(result.periodEnd)}`;
-	document.getElementById('nhisWindow').textContent = `${formatDate(result.windowStart)} - ${formatDate(result.windowEnd)}`;
-	document.getElementById('nhisQualified').textContent = `${result.qualifiedDays} / 21`;
-	progressBar.style.width = `${Math.min(result.qualifiedDays / 21 * 100, 100)}%`;
-
-}
-
-function nhisCompliance() {
-	const periodStartValue = state.product?.startDate || metricDate(state.metrics[0] || {}) || document.getElementById('sinceInput').value;
-	const periodStart = parseLocalDate(periodStartValue);
-	const periodEnd = addDays(periodStart, 89);
-	const today = currentTherapyDate();
-	const finished = today > periodEnd;
-	const usageByDate = new Map();
-	for (const metric of state.metrics) {
-		const date = metricDate(metric);
-		if (!date) {
-			continue;
-		}
-		const key = toDateInputValue(parseLocalDate(date));
-		usageByDate.set(key, Math.max(usageByDate.get(key) || 0, metricHours(metric)));
-	}
-
-	let best = {
-		qualifiedDays: 0,
-		windowStart: periodStart,
-		windowEnd: addDays(periodStart, 29)
-	};
-	for (let offset = 0; offset <= 60; offset++) {
-		const windowStart = addDays(periodStart, offset);
-		const windowEnd = addDays(windowStart, 29);
-		const qualifiedDays = qualifiedDaysInWindow(windowStart, windowEnd, usageByDate);
-		if (qualifiedDays > best.qualifiedDays) {
-			best = { qualifiedDays, windowStart, windowEnd };
-		}
-	}
-
-	return {
-		periodStart,
-		periodEnd,
-		windowStart: best.windowStart,
-		windowEnd: best.windowEnd,
-		qualifiedDays: best.qualifiedDays,
-		passed: best.qualifiedDays >= 21,
-		finished
-	};
-}
-
-function qualifiedDaysInWindow(start, end, usageByDate) {
-	let count = 0;
-	for (let cursor = new Date(start); cursor <= end; cursor = addDays(cursor, 1)) {
-		const key = toDateInputValue(cursor);
-		if ((usageByDate.get(key) || 0) >= 4) {
-			count++;
-		}
-	}
-	return count;
-}
-
-function statusCell(metric) {
-	const wrapper = document.createElement('td');
-	const pill = document.createElement('span');
-	const risky = metricHighLeak(metric) || metricLowUsage(metric) || metricAhi(metric) >= 5;
-	pill.className = risky ? 'pill pill-warn' : 'pill pill-good';
-	pill.textContent = risky ? labels.labelNotCompliant : labels.labelCompliant;
-	wrapper.append(pill);
-	return wrapper;
 }
 
 function cell(value) {
@@ -379,22 +367,43 @@ function cell(value) {
 	return element;
 }
 
-function therapyScore(summary) {
-	const ahiScore = Math.max(0, 35 - summary.averageAhi * 2.5);
-	const usageScore = Math.min(35, summary.averageHours / 7 * 35);
-	const leakScore = Math.max(0, 20 - Math.max(0, summary.averageLeak - 24) * 0.7);
-	const complianceScore = summary.complianceRate / 100 * 10;
-	return Math.round(Math.max(0, Math.min(100, ahiScore + usageScore + leakScore + complianceScore)));
+function scoreCell(value) {
+	const element = document.createElement('td');
+	const wrapper = document.createElement('span');
+	wrapper.className = `score-dot ${scoreTone(value)}`;
+	wrapper.textContent = Number.isFinite(Number(value)) ? Math.round(Number(value)) : value;
+	element.append(wrapper);
+	return element;
+}
+
+function unitCell(value, unit) {
+	const element = document.createElement('td');
+	const wrapper = document.createElement('span');
+	wrapper.className = 'unit-value';
+	wrapper.innerHTML = `<b></b><small></small>`;
+	wrapper.querySelector('b').textContent = value;
+	wrapper.querySelector('small').textContent = ` ${unit}`;
+	element.append(wrapper);
+	return element;
+}
+
+function scoreTone(value) {
+	const score = Number(value || 0);
+	if (score >= 80) {
+		return 'is-good';
+	}
+	if (score >= 60) {
+		return 'is-ok';
+	}
+	return 'is-low';
 }
 
 function nightlyScore(metric) {
-	const summary = {
-		averageAhi: metricAhi(metric),
-		averageHours: metricHours(metric),
-		averageLeak: metricLeak(metric),
-		complianceRate: metricHours(metric) >= 4 && !metricLowUsage(metric) ? 100 : 0
-	};
-	return therapyScore(summary);
+	const myAirScore = metricSleepScore(metric);
+	if (Number.isFinite(myAirScore) && myAirScore > 0) {
+		return myAirScore;
+	}
+	return Math.max(0, Math.min(100, metricUsageScore(metric) + metricAhiScore(metric) + metricMaskScore(metric) + metricLeakScore(metric)));
 }
 
 function metricDate(metric) {
@@ -413,16 +422,35 @@ function metricHours(metric) {
 	return Number(metric.totalHours ?? metric.TotalHours ?? 0);
 }
 
-function metricHumidity(metric) {
-	return Number(metric.humidity ?? metric.Humidity ?? 0);
+function metricSleepScore(metric) {
+	return Number(metric.sleepScore ?? metric.SleepScore ?? 0);
 }
 
-function metricHighLeak(metric) {
-	return Boolean(metric.highLeak ?? metric.IsHighLeak);
+function metricUsageScore(metric) {
+	return Number(metric.usageScore ?? metric.UsageScore ?? 0);
 }
 
-function metricLowUsage(metric) {
-	return Boolean(metric.lowCompliedTime ?? metric.IsLowCompliedTime);
+function metricAhiScore(metric) {
+	return Number(metric.ahiScore ?? metric.AhiScore ?? 0);
+}
+
+function metricMaskScore(metric) {
+	return Number(metric.maskScore ?? metric.MaskScore ?? 0);
+}
+
+function metricLeakScore(metric) {
+	return Number(metric.leakScore ?? metric.LeakScore ?? 0);
+}
+
+function metricMaskPairCount(metric) {
+	return Number(metric.maskPairCount ?? metric.MaskPairCount ?? 0);
+}
+
+function averageMetricValue(metrics, getter) {
+	if (!metrics.length) {
+		return 0;
+	}
+	return metrics.reduce((total, metric) => total + getter(metric), 0) / metrics.length;
 }
 
 function chartOptions(overrides = {}) {
@@ -487,7 +515,7 @@ function getChartColors() {
 }
 
 function registerChartPlugins() {
-	if (typeof Chart === 'undefined' || Chart.sleepStyleValueLabelsRegistered) {
+	if (typeof Chart === 'undefined' || Chart.myAirValueLabelsRegistered) {
 		return;
 	}
 	Chart.register({
@@ -531,7 +559,7 @@ function registerChartPlugins() {
 			ctx.restore();
 		}
 	});
-	Chart.sleepStyleValueLabelsRegistered = true;
+	Chart.myAirValueLabelsRegistered = true;
 }
 
 function compactValue(value) {
@@ -575,18 +603,15 @@ function hexToRgba(color, alpha) {
 }
 
 function applyStoredTheme() {
-	const stored = localStorage.getItem('sleepstyle-theme');
-	const preferred = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-	document.documentElement.dataset.theme = stored || preferred;
+	document.documentElement.dataset.theme = 'dark';
 }
 
-function toggleTheme() {
-	const current = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-	document.documentElement.dataset.theme = current;
-	localStorage.setItem('sleepstyle-theme', current);
-	if (state.metrics.length > 0) {
-		renderCharts();
-	}
+function toggleSidebar() {
+	const frame = document.querySelector('.dashboard-frame');
+	const button = document.getElementById('sidebarToggle');
+	const collapsed = frame.classList.toggle('sidebar-collapsed');
+	button.setAttribute('aria-expanded', String(!collapsed));
+	window.requestAnimationFrame(() => resizeCharts());
 }
 
 function changeLanguage(event) {
@@ -597,8 +622,23 @@ function changeLanguage(event) {
 
 function activateTab(event) {
 	const target = event.currentTarget.dataset.tabTarget;
+	setDashboardView(target);
+}
+
+function activateSideNav(event) {
+	const button = event.currentTarget;
+	const target = button.dataset.sideTarget;
+	setDashboardView(target, button.dataset.scrollTarget);
+}
+
+function setDashboardView(target, scrollTarget) {
 	document.querySelectorAll('.tab-button').forEach((button) => {
 		button.classList.toggle('is-active', button.dataset.tabTarget === target);
+	});
+	document.querySelectorAll('.side-button[data-side-target]').forEach((button) => {
+		const sameTarget = button.dataset.sideTarget === target;
+		const sameScroll = scrollTarget ? button.dataset.scrollTarget === scrollTarget : !button.dataset.scrollTarget;
+		button.classList.toggle('is-active', sameTarget && sameScroll);
 	});
 	const dashboard = document.getElementById('dashboardConsole');
 	dashboard.className = `dashboard-console view-${target}`;
@@ -607,6 +647,11 @@ function activateTab(event) {
 		element.classList.toggle('is-hidden', target !== 'all' && !sections.includes(target));
 	});
 	resizeCharts();
+	if (scrollTarget) {
+		window.requestAnimationFrame(() => {
+			document.getElementById(scrollTarget)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		});
+	}
 }
 
 function toggleSyncHint() {
@@ -678,4 +723,11 @@ function formatLongDate(value) {
 
 function fixed(value) {
 	return Number(value || 0).toFixed(1);
+}
+
+function formatHours(value) {
+	const hours = Number(value || 0);
+	const whole = Math.floor(hours);
+	const minutes = Math.round((hours - whole) * 60);
+	return `${whole}:${String(minutes).padStart(2, '0')}`;
 }

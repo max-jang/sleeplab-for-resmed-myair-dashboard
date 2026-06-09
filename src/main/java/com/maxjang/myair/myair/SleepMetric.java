@@ -1,4 +1,4 @@
-package com.maxjang.sleepstyle.sleepstyle;
+package com.maxjang.myair.myair;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -28,8 +28,8 @@ public class SleepMetric {
 	@JsonAlias("AverageLeak")
 	private double averageLeak;
 
-	@JsonAlias("Humidity")
-	private double humidity;
+	@JsonAlias("MaskPairCount")
+	private double maskPairCount;
 
 	@JsonAlias("AveAhi")
 	private double aveAhi;
@@ -37,9 +37,15 @@ public class SleepMetric {
 	@JsonAlias("TotalHours")
 	private double totalHours;
 
+	private int sleepScore;
+	private int usageScore;
+	private int ahiScore;
+	private int maskScore;
+	private int leakScore;
+
 	@JsonAlias("IsHighLeak")
 	private boolean highLeak;
 
 	@JsonAlias("IsLowCompliedTime")
-	private boolean lowCompliedTime;
+	private boolean lowUsage;
 }

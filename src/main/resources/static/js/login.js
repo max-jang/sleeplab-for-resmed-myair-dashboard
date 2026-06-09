@@ -1,21 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
 	applyStoredTheme();
 	applyRememberedEmail();
-	document.getElementById('themeToggle').addEventListener('click', toggleTheme);
 	document.getElementById('languageSelect').addEventListener('change', changeLanguage);
 	document.querySelector('.login-form').addEventListener('submit', handleLoginSubmit);
 });
 
 function applyStoredTheme() {
-	const stored = localStorage.getItem('sleepstyle-theme');
-	const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-	document.documentElement.dataset.theme = stored || preferred;
-}
-
-function toggleTheme() {
-	const current = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-	document.documentElement.dataset.theme = current;
-	localStorage.setItem('sleepstyle-theme', current);
+	document.documentElement.dataset.theme = 'dark';
 }
 
 function changeLanguage(event) {
@@ -25,8 +16,8 @@ function changeLanguage(event) {
 }
 
 function applyRememberedEmail() {
-	const savedEmail = localStorage.getItem('sleepstyle-email') || '';
-	const remember = localStorage.getItem('sleepstyle-remember-email') === 'true';
+	const savedEmail = localStorage.getItem('myair-email') || '';
+	const remember = localStorage.getItem('myair-remember-email') === 'true';
 	const emailInput = document.getElementById('email');
 	const checkbox = document.getElementById('rememberEmail');
 	checkbox.checked = remember;
@@ -39,12 +30,12 @@ function saveEmailPreference() {
 	const emailInput = document.getElementById('email');
 	const checkbox = document.getElementById('rememberEmail');
 	if (checkbox.checked) {
-		localStorage.setItem('sleepstyle-remember-email', 'true');
-		localStorage.setItem('sleepstyle-email', emailInput.value || '');
+		localStorage.setItem('myair-remember-email', 'true');
+		localStorage.setItem('myair-email', emailInput.value || '');
 	}
 	else {
-		localStorage.removeItem('sleepstyle-remember-email');
-		localStorage.removeItem('sleepstyle-email');
+		localStorage.removeItem('myair-remember-email');
+		localStorage.removeItem('myair-email');
 	}
 }
 

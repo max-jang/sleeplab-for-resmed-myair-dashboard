@@ -11,22 +11,30 @@
 	<main class="login-shell">
 		<section class="login-panel">
 			<div class="login-visual" aria-hidden="true">
-				<div class="login-mark">S</div>
-				<div class="visual-chart">
-					<span class="bar-one"></span>
-					<span class="bar-two"></span>
-					<span class="bar-three"></span>
-					<span class="bar-four"></span>
-					<span class="bar-five"></span>
+				<div class="login-brand-mark">SL</div>
+				<div class="login-preview">
+					<div class="preview-topline"></div>
+					<div class="preview-grid">
+						<span></span><span></span><span></span>
+					</div>
+					<div class="preview-chart">
+						<span class="bar-one"></span>
+						<span class="bar-two"></span>
+						<span class="bar-three"></span>
+						<span class="bar-four"></span>
+						<span class="bar-five"></span>
+					</div>
+					<div class="preview-table">
+						<span></span><span></span><span></span>
+					</div>
 				</div>
-				<div class="visual-wave"></div>
 			</div>
 
 			<div class="login-content">
 				<div class="login-heading">
-					<p class="eyebrow" th:text="#{app.eyebrow}">Fisher & Paykel SleepStyle</p>
+					<p class="eyebrow" th:text="#{app.eyebrow}">ResMed myAir</p>
 					<h1 th:text="#{login.title}">Login</h1>
-					<p th:text="#{login.subtitle}">Use your SleepStyle account to issue a server-side session for this dashboard.</p>
+					<p th:text="#{login.subtitle}">Use your myAir account to issue a server-side session for this dashboard.</p>
 				</div>
 
 				<form class="login-form" th:action="@{/auth/login}" th:object="${loginForm}" method="post">
@@ -54,12 +62,7 @@
 					<select id="languageSelect" class="select" th:aria-label="#{control.language}">
 						<option value="en" th:selected="${#locale.language == 'en'}">English</option>
 						<option value="ko" th:selected="${#locale.language == 'ko'}">한국어</option>
-						<option value="ja" th:selected="${#locale.language == 'ja'}">日本語</option>
-						<option value="zh" th:selected="${#locale.language == 'zh'}">中文</option>
 					</select>
-					<button id="themeToggle" class="icon-button" type="button" th:aria-label="#{control.theme}">
-						<span class="theme-icon" aria-hidden="true"></span>
-					</button>
 				</div>
 			</div>
 		</section>

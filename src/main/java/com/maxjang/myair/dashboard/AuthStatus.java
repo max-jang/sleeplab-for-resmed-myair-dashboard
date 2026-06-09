@@ -1,6 +1,4 @@
-package com.maxjang.sleepstyle.sleepstyle;
-
-import java.time.LocalDate;
+package com.maxjang.myair.dashboard;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -11,8 +9,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class ProductInfo {
+public class AuthStatus {
 
-	private String modelName;
-	private LocalDate startDate;
+	private boolean authenticated;
+	private boolean apiReady;
+	private String email;
 }
