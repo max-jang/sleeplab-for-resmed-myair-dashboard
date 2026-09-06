@@ -111,6 +111,7 @@
 				<article class="skeleton-panel skeleton-mini"></article>
 				<article class="skeleton-panel skeleton-mini"></article>
 				<article class="skeleton-panel skeleton-mini"></article>
+				<article class="skeleton-panel skeleton-mini"></article>
 			</section>
 			<article class="skeleton-panel skeleton-chart"></article>
 			<article class="skeleton-panel skeleton-chart"></article>
@@ -151,9 +152,13 @@
 				</article>
 
 				<section class="mini-grid" data-dashboard-section="summary">
-					<article class="mini-card">
+					<article class="mini-card" id="avgHoursCard">
 						<span th:text="#{metric.avgHours}">Avg hours</span>
 						<strong id="avgHours">0.0h</strong>
+					</article>
+					<article class="mini-card">
+						<span th:text="#{metric.totalHours}">Total hours</span>
+						<strong id="totalHours">0.0h</strong>
 					</article>
 					<article class="mini-card">
 						<span th:text="#{chart.usageScore}">Usage score</span>

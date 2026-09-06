@@ -81,7 +81,7 @@ public class DashboardController {
 			return "redirect:/auth/login";
 		}
 		LocalDate today = LocalDate.now();
-		model.addAttribute("defaultSince", today.minusDays(14));
+		model.addAttribute("defaultSince", today.withDayOfMonth(1));
 		model.addAttribute("defaultEndDate", today);
 		model.addAttribute("loginEmail", myAirSession == null ? "" : myAirSession.displayEmail());
 		return "dashboard";
@@ -168,7 +168,7 @@ public class DashboardController {
 					"myAir metric settings are incomplete: " + myAirClient.missingMetricSettings(myAirSession));
 		}
 		LocalDate effectiveEndDate = endDate == null ? LocalDate.now() : endDate;
-		LocalDate effectiveSince = since == null ? effectiveEndDate.minusDays(14) : since;
+		LocalDate effectiveSince = since == null ? effectiveEndDate.withDayOfMonth(1) : since;
 		return sleepMetricService.getMetrics(effectiveSince, effectiveEndDate, myAirSession);
 	}
 

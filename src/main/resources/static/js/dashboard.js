@@ -115,6 +115,8 @@ function renderDashboard() {
 	const score = Math.round(summary.averageSleepScore || averageMetricValue(state.metrics, metricSleepScore));
 	document.getElementById('avgAhi').textContent = fixed(summary.averageAhi);
 	document.getElementById('avgHours').textContent = `${fixed(summary.averageHours)}h`;
+	document.getElementById('avgHoursCard').classList.toggle('is-compliant', Number(summary.averageHours) >= 2);
+	document.getElementById('totalHours').textContent = `${fixed(state.metrics.reduce((total, metric) => total + metricHours(metric), 0))}h`;
 	document.getElementById('avgLeak').textContent = `${fixed(summary.averageLeak)}`;
 	document.getElementById('usageScoreAvg').textContent = fixed(summary.averageUsageScore);
 	document.getElementById('maskScoreAvg').textContent = fixed(summary.averageMaskScore);
@@ -470,14 +472,14 @@ function chartOptions(overrides = {}) {
 			},
 			tooltip: {
 				backgroundColor: colors.tooltip,
-				titleColor: colors.text,
-				bodyColor: colors.text,
+				titleColor: colors.valueLabelText,
+				bodyColor: colors.valueLabelText,
 				borderColor: colors.line,
 				borderWidth: 1,
 				padding: 10
 			},
 			valueLabels: {
-				color: colors.text,
+				color: colors.valueLabelText,
 				backgroundColor: colors.valueLabelBackground,
 				borderColor: colors.line
 			}
@@ -508,8 +510,9 @@ function getChartColors() {
 		muted: styles.getPropertyValue('--muted').trim(),
 		line: styles.getPropertyValue('--line').trim(),
 		panel: styles.getPropertyValue('--panel-strong').trim(),
-		tooltip: styles.getPropertyValue('--panel-strong').trim(),
+		tooltip: styles.getPropertyValue('--value-label-bg').trim(),
 		valueLabelBackground: styles.getPropertyValue('--value-label-bg').trim(),
+		valueLabelText: styles.getPropertyValue('--value-label-text').trim(),
 		coralSoft: 'rgba(239, 107, 93, 0.18)'
 	};
 }
@@ -603,7 +606,7 @@ function hexToRgba(color, alpha) {
 }
 
 function applyStoredTheme() {
-	document.documentElement.dataset.theme = 'dark';
+	document.documentElement.dataset.theme = 'light';
 }
 
 function toggleSidebar() {
@@ -669,24 +672,14 @@ function applyTherapyDateDefaults() {
 	const endDateInput = document.getElementById('endDateInput');
 	const sinceInput = document.getElementById('sinceInput');
 	const endDate = currentTherapyDate();
-	const since = addDays(endDate, -14);
+	const since = new Date(endDate.getFullYear(), endDate.getMonth(), 1);
 	endDateInput.value = toDateInputValue(endDate);
 	sinceInput.value = toDateInputValue(since);
 }
 
 function currentTherapyDate() {
 	const now = new Date();
-	const therapyDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-	if (now.getHours() < 12) {
-		therapyDate.setDate(therapyDate.getDate() - 1);
-	}
-	return therapyDate;
-}
-
-function addDays(value, days) {
-	const date = new Date(value);
-	date.setDate(date.getDate() + days);
-	return date;
+	return new Date(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
 function parseLocalDate(value) {

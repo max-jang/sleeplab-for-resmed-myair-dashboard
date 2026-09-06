@@ -1,117 +1,124 @@
 # SleepLab for ResMed myAir Design System
 
-## Intent
+## 0. Reference Log
 
-SleepLab for ResMed myAir is a focused therapy-data dashboard. It should feel like a precise monitoring console: quiet, dense, trustworthy, and fast to scan. The interface is not a marketing site and should not use a landing-page hero, decorative illustrations, or oversized promotional composition.
+- Primary reference: `genesis-DESIGN.md`, supplied by the user on 2026-09-06.
+- Adopted: editorial typography, warm light canvas, flat white surfaces, indigo interaction color, restrained borders, 4px spacing rhythm, and low-shadow elevation.
+- Adapted: the community-gallery patterns are replaced with compact therapy metrics, charts, filters, and records. Existing myAir data and behavior remain unchanged.
 
-The visual direction blends:
+## 1. Intent
 
-- IBM-like structure: disciplined grid, restrained components, clear labels, accessible contrast.
-- Sentry-like density: operational panels, compact charts, low-friction scanning, strong error/status clarity.
-- Cohere-like data richness: refined dark surfaces, crisp chart accents, polished score visualizations.
-- ClickHouse-like analytical clarity: tables and charts remain direct, legible, and close to the data.
+SleepLab is a precise therapy-data dashboard with an editorial calm. It should feel clear, trustworthy, and modern: high information density inside generous page spacing, with white analytical surfaces on a warm neutral canvas.
 
-## Product Surface
+The memorable visual is the contrast between the quiet page, crisp indigo controls, and semantic chart colors. It is an operational product, not a marketing page.
 
-The primary screen is the dashboard after myAir login. Preserve the existing data contract and displayed metrics:
+## 2. Color And Material
 
-- Device model, device image, and start date.
-- Score, average AHI, average leak, average hours.
-- Usage score, AHI score, mask score, leak score.
-- Nightly hours, therapy signal, leak trend, score trend, score breakdown, mask on/off trend.
-- Daily records table with date, score, hours, AHI, leak, and mask count.
+- Page: `#f7f7f5`
+- Surface: `#ffffff`
+- Raised surface: `#fbfbfc`
+- Text: `#111113`
+- Muted text: `#6b6b72`
+- Border: `#e7e7eb`
+- Border strong: `#d7d7dd`
+- Primary indigo: `#6366f1`
+- Primary hover: `#4f46e5`
+- Good: `#10b981`
+- Caution: `#d97706`
+- Alert: `#dc2626`
+- Chart tooltip: `#18181b`
+- Chart tooltip text: `#fafafa`
 
-Do not add unsupported claims, recommendations, medical interpretation, fake metrics, or new API-driven fields unless the backend data contract is explicitly changed.
+Static surfaces use borders, not shadows. Hoverable controls may use a small neutral shadow and a 1px lift. Focus uses a 3px translucent indigo ring. Decorative gradients are not used; chart fills may use gradients when they encode data.
 
-## Layout
+## 3. Typography
 
-- Use a dense twelve-column desktop dashboard grid inspired by the provided dark console reference: left navigation rail, top command bar, first-row device/score/stat cluster, chart rows, and a full-width records table.
-- Preserve existing tabs: All, Trends, Records.
-- Keep filters and refresh controls near the top, directly above the dashboard canvas.
-- The left rail should feel like an instrument cluster: device identity, primary score rings, leak state, compact score summaries.
-- Chart panels should be dense but breathable, with consistent panel headers and stable chart heights.
-- Tables should feel analytical, not decorative: compact rows, clear separators, tabular numbers.
-- On mobile, collapse to one column with filters full width and no horizontal overflow.
+- Display and headings: `Avenir Next`, `Helvetica Neue`, system sans-serif.
+- Body and controls: `Inter`, `Helvetica Neue`, system sans-serif.
+- Numeric data: the body stack with tabular numerals.
+- Page title: 22px/1.2, 700.
+- Panel title: 15px/1.25, 700.
+- Body: 14px/1.5, 400-600.
+- Small: 12px/1.4, 500-600.
+- Overline: 11px uppercase, 700, 0.08em tracking.
 
-## Color System
+Type never scales with viewport width. Large metrics remain compact and must not dominate the page.
 
-Use a dark-only professional palette. Avoid one-note blue/purple gradients and avoid warm beige/cream themes.
+## 4. Spacing And Layout
 
-Core palette:
+- Base unit: 4px.
+- Scale: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64px.
+- Desktop content width: up to 1440px with 24px page gutters.
+- Dashboard grid: twelve columns, 12px gaps.
+- Panel padding: 16px.
+- Section spacing: 16-24px.
+- Sidebar: fixed 68px rail; the document owns vertical scrolling.
+- At 900px and below: hide the rail, stack dashboard groups, and use a two-column mini-stat grid.
+- At 560px and below: controls become full width; charts and records remain readable without page-level horizontal overflow.
 
-- Page background: `#0b0d10`
-- Secondary background: `#111418`
-- Panel: `#171b20`
-- Raised panel: `#1d2229`
-- Text: `#f4f7fb`
-- Muted text: `#9aa7b4`
-- Border: `rgba(255,255,255,0.10)`
-- Blue action: `#4c8dff`
-- Teal good: `#35d0ba`
-- Amber caution: `#f0b84b`
-- Coral alert: `#ff6b5f`
+## 5. Primitives
 
-## Typography
+### App Shell
 
-- Use system sans-serif fonts.
-- Use tabular numerals for dashboard values, chart labels, table cells, and date-like values.
-- Headings should be compact and utilitarian.
-- Section labels are uppercase, small, and tracked slightly.
-- Large numeric values should be strong but not hero-scale.
-- Do not scale type by viewport width. Use fixed responsive breakpoints.
+Warm neutral canvas, white sticky navigation rail, and white top command bar. The main content is centered and capped at 1440px.
 
-## Components
+### Navigation
 
-Panels:
+Sidebar and tabs use indigo only for active or interactive state. Hover uses a neutral background. Focus is always visible. Sidebar collapse keeps its existing smooth transition.
 
-- Border radius: `8px` maximum.
-- Use thin borders and low shadows.
-- Avoid nested cards. Repeated mini stats may use small framed panels.
-- Header spacing should be compact: eyebrow label above a short title.
+### Controls
 
-Controls:
+Buttons and inputs use 6px radius and 38-42px height. Primary actions use indigo fill with white text; secondary actions use white with a border. Hover lifts interactive controls by 1px; active returns them to rest.
 
-- Buttons use clear command styling with strong focus states.
-- Date inputs and selects use the same height and border model.
-- Tabs use segmented control behavior, with a clear selected state.
+### Analytical Panel
 
-Charts:
+White surface, 1px neutral border, 8px radius, no static shadow. Panel headers use a small overline above a compact title. Panels do not contain decorative cards.
 
-- Chart panels must reserve stable height so layout does not jump.
-- Use teal, blue, amber, and coral consistently by meaning.
-- Score breakdown should read as a stacked score composition.
-- Keep legends visible and compact.
+### Metric Cards
 
-Tables:
+Metric rings and compact stats use the same analytical panel surface. The five summary stats share one framed strip on desktop and reflow to two columns on small screens. Average-hours compliance uses the Good color only when the existing threshold state is active.
 
-- Use compact row height.
-- Use tabular numerals.
-- Header text is uppercase and muted.
-- Row hover may subtly lift contrast, but should not look like a card.
+### Charts
 
-Device Card:
+Charts use indigo, green, amber, and red consistently. Axes and grid lines are neutral. Tooltips are dark for contrast. Chart panels reserve stable height.
 
-- Device image should sit in a technical frame, not a decorative orb.
-- Fallback letter is acceptable only when the image is unavailable.
+### Records Table
 
-## Motion and States
+White table surface with compact rows, neutral separators, uppercase headers, tabular numbers, and a subtle neutral hover state. Horizontal scrolling is owned by the table wrapper only.
 
-- Loading skeletons should match panel geometry and chart density.
-- Hover states should be subtle: border, background, or text color changes.
-- Respect `prefers-reduced-motion`.
-- Error messages should be visible, precise, and not hidden only in tooltips.
+### Loading And Error States
 
-## Accessibility
+Skeletons mirror the final geometry with neutral gray shimmer. Errors use a light red surface, red border, and direct copy.
 
-- Maintain high contrast in the dark theme.
-- Preserve semantic buttons, inputs, tables, and headings.
-- Focus states must be visible.
-- Controls must not resize or shift the layout when loading.
-- Mobile text and controls must not overlap or clip.
+### Login
 
-## Content Rules
+The login screen uses a centered two-column white panel. The visual preview sits on a pale indigo field; the form remains quiet and direct. On mobile the preview compacts above the form.
 
+## 6. Motion And Interaction
+
+- Interaction transition: 180-220ms ease.
+- Buttons may move by 1px on hover and return on press.
+- Static cards do not animate.
+- Skeleton shimmer is the only continuous motion.
+- `prefers-reduced-motion` removes nonessential transitions and animation.
+
+## 7. Accessibility
+
+- Maintain WCAG AA contrast for text and controls.
+- Preserve semantic buttons, labels, headings, tables, and landmarks.
+- Focus indicators must remain visible on every interactive element.
+- Do not rely on color alone for data meaning already expressed numerically or textually.
+- Korean and English labels must not clip or create orphaned single-character lines.
+- Controls must not resize while loading.
+
+## 8. Content And Data Boundaries
+
+- Preserve the existing myAir data contract, filters, charts, and records.
+- Do not add medical conclusions, recommendations, unsupported metrics, or fake data.
+- Do not expose app keys, credentials, internal debugging tools, or discovery methods.
 - Keep copy direct and operational.
-- Do not mention internal debugging tools or implementation discovery methods.
-- Do not show medical conclusions or treatment advice.
-- Keep app-key details out of frontend code and screenshots.
+
+## 9. Accepted Debt
+
+- General Sans and DM Sans are represented with privacy-safe system font fallbacks rather than new remote font dependencies.
+- Chart canvases retain their existing rendering code; this redesign changes their token inputs and surrounding surfaces only.

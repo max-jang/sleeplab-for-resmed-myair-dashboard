@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function applyStoredTheme() {
-	document.documentElement.dataset.theme = 'dark';
+	document.documentElement.dataset.theme = 'light';
 }
 
 function changeLanguage(event) {
