@@ -3,40 +3,32 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" th:content="#{app.title}" content="SleepLab for ResMed myAir">
 	<title th:text="#{login.title}">Login</title>
-	<link rel="stylesheet" th:href="@{/css/dashboard.css}">
+	<link rel="stylesheet" href="/css/dashboard.css" th:href="@{/css/dashboard.css}">
+	<style>
+		/* Hallmark · shape: app screen · redesign: full · system: DESIGN.md · v2.0.0 */
+		html, body { overflow-x: clip; }
+		:where(button, input, select, a):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; transition: none; }
+		button:active { transform: translateY(1px); }
+		:where(button, input, select):disabled { cursor: not-allowed; background: var(--color-disabled); color: var(--color-muted); opacity: 0.55; }
+	</style>
 	<script th:src="@{/js/login.js}" defer></script>
 </head>
 <body class="login-page" th:attr="data-login-loading=#{login.loading}">
 	<main class="login-shell">
 		<section class="login-panel">
-			<div class="login-visual" aria-hidden="true">
-				<div class="login-brand-mark">SL</div>
-				<div class="login-preview">
-					<div class="preview-topline"></div>
-					<div class="preview-grid">
-						<span></span><span></span><span></span>
-					</div>
-					<div class="preview-chart">
-						<span class="bar-one"></span>
-						<span class="bar-two"></span>
-						<span class="bar-three"></span>
-						<span class="bar-four"></span>
-						<span class="bar-five"></span>
-					</div>
-					<div class="preview-table">
-						<span></span><span></span><span></span>
-					</div>
+			<div class="login-intro">
+				<div class="login-brand">
+					<span class="login-brand-name" th:text="#{app.eyebrow}">ResMed myAir</span>
+				</div>
+				<div class="login-heading">
+					<h1 th:text="#{login.title}">Login</h1>
+					<p th:text="#{login.subtitle}">Use your myAir account to issue a server-side session for this dashboard.</p>
 				</div>
 			</div>
 
 			<div class="login-content">
-				<div class="login-heading">
-					<p class="eyebrow" th:text="#{app.eyebrow}">ResMed myAir</p>
-					<h1 th:text="#{login.title}">Login</h1>
-					<p th:text="#{login.subtitle}">Use your myAir account to issue a server-side session for this dashboard.</p>
-				</div>
-
 				<form class="login-form" th:action="@{/auth/login}" th:object="${loginForm}" method="post">
 					<input type="hidden" name="_csrf" th:value="${csrfToken}">
 					<p class="form-error" th:if="${loginError}" th:text="${loginError}">Login failed</p>

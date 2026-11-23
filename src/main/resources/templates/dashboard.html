@@ -3,8 +3,17 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" th:content="#{app.title}" content="SleepLab for ResMed myAir">
 	<title th:text="#{app.title}">SleepLab for ResMed myAir</title>
-	<link rel="stylesheet" th:href="@{/css/dashboard.css}">
+	<link rel="stylesheet" href="/css/dashboard.css" th:href="@{/css/dashboard.css}">
+	<style>
+		/* Hallmark · shape: app screen · redesign: full · system: DESIGN.md · v2.0.0 */
+		html, body { overflow-x: clip; }
+		:where(button, input, select, a):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; transition: none; }
+		button:active { transform: translateY(1px); }
+		:where(button, input, select):disabled { cursor: not-allowed; background: var(--color-disabled); color: var(--color-muted); opacity: 0.55; }
+		.sync-hint-button { white-space: nowrap; }
+	</style>
 	<script th:src="@{/webjars/chart.js/4.4.7/dist/chart.umd.js}" defer></script>
 	<script th:src="@{/js/dashboard.js}" defer></script>
 </head>
@@ -29,19 +38,18 @@
 		data-source-api=#{source.api},
 		data-empty=#{empty.message},
 		data-error=#{error.message}">
+	<a class="skip-link" href="#dashboardConsole">Skip to dashboard</a>
 	<div class="dashboard-frame">
-		<aside class="side-nav" aria-label="Dashboard navigation">
+		<aside class="side-nav" aria-label="Dashboard navigation" hidden>
 			<button id="sidebarToggle" class="side-menu-button" type="button" aria-label="Toggle sidebar" aria-expanded="true"><span></span><span></span><span></span></button>
 			<button class="side-button is-active" type="button" data-side-target="all" aria-label="Dashboard overview"><span class="nav-icon icon-home" aria-hidden="true"></span></button>
 			<button class="side-button" type="button" data-side-target="trends" aria-label="Trends"><span class="nav-icon icon-trend" aria-hidden="true"></span></button>
 			<button class="side-button" type="button" data-side-target="records" aria-label="Records"><span class="nav-icon icon-records" aria-hidden="true"></span></button>
 			<div class="side-spacer"></div>
-			<div class="side-avatar">SL</div>
 		</aside>
 		<div class="app-shell">
 		<header class="topbar">
-			<div>
-				<p class="eyebrow" th:text="#{app.eyebrow}">ResMed myAir</p>
+			<div class="brand-lockup">
 				<h1 th:text="#{app.title}">SleepLab for ResMed myAir</h1>
 			</div>
 			<div class="topbar-actions">
@@ -78,17 +86,14 @@
 				</button>
 				<p id="sourceBadge" class="source-badge">-</p>
 				<p id="dashboardError" class="dashboard-error" role="alert" hidden></p>
+				<div class="sync-hint">
+					<button id="syncHintButton" class="sync-hint-button" type="button" th:text="#{sync.hint}">Can’t see the latest data?</button>
+					<p id="syncHintMessage" class="sync-hint-message" hidden th:text="#{sync.message}">
+						Try reconnecting the device and opening the myAir app.
+					</p>
+				</div>
 			</section>
 		</div>
-
-		<section class="sync-hint">
-			<div class="sync-hint-copy">
-				<button id="syncHintButton" class="sync-hint-button" type="button" th:text="#{sync.hint}">Can’t see the latest data?</button>
-				<p id="syncHintMessage" class="sync-hint-message" hidden th:text="#{sync.message}">
-					Try reconnecting the device and opening the myAir app.
-				</p>
-			</div>
-		</section>
 
 		<section id="dashboardSkeleton" class="dashboard-skeleton" aria-hidden="true">
 			<article class="skeleton-panel skeleton-device">
@@ -124,13 +129,13 @@
 
 		<main id="dashboardConsole" class="dashboard-console view-all" hidden>
 			<section class="left-rail dashboard-group summary-group" data-dashboard-section="summary">
-				<article class="panel device-card" data-dashboard-section="summary">
-					<p class="eyebrow" th:text="#{section.device}">Device</p>
+				<article class="device-card" data-dashboard-section="summary">
+					<h2 th:text="#{section.device}">Device</h2>
 					<div id="deviceOrb" class="device-orb">
-						<img id="deviceImage" alt="" hidden>
+						<img id="deviceImage" src="/image/icons/stat-usage.svg" th:src="@{/image/icons/stat-usage.svg}" alt="" width="640" height="280" hidden>
 						<span id="deviceFallback">S</span>
 					</div>
-					<h2 id="deviceModel">ResMed</h2>
+					<p id="deviceModel" class="device-model">ResMed</p>
 				</article>
 
 				<section class="metric-meters" data-dashboard-section="summary">
@@ -144,7 +149,7 @@
 					</article>
 				</section>
 
-				<article class="panel compact-stat" data-dashboard-section="summary">
+				<article class="compact-stat" data-dashboard-section="summary">
 					<span th:text="#{metric.avgLeak}">Avg leak</span>
 					<strong id="avgLeak">0.0</strong>
 					<em>L/min</em>
@@ -178,35 +183,26 @@
 			<section class="chart-column dashboard-group trends-group" data-dashboard-section="trends">
 				<article id="therapySignalPanel" class="panel">
 					<div class="panel-header">
-						<div>
-							<p class="eyebrow" th:text="#{section.trend}">Trend</p>
-							<h2 th:text="#{section.nightlyHours}">Nightly hours</h2>
-						</div>
+						<h2 th:text="#{section.nightlyHours}">Nightly hours</h2>
 					</div>
 					<div class="chart-box">
-						<canvas id="hoursChart"></canvas>
+						<canvas id="hoursChart" role="img" th:aria-label="#{section.nightlyHours}"></canvas>
 					</div>
 				</article>
 				<article class="panel">
 					<div class="panel-header">
-						<div>
-							<p class="eyebrow" th:text="#{section.quality}">Quality</p>
-							<h2 th:text="#{section.therapySignal}">Therapy signal</h2>
-						</div>
+						<h2 th:text="#{section.therapySignal}">Therapy signal</h2>
 					</div>
 					<div class="chart-box">
-						<canvas id="trendChart"></canvas>
+						<canvas id="trendChart" role="img" th:aria-label="#{section.therapySignal}"></canvas>
 					</div>
 				</article>
 				<article class="panel">
 					<div class="panel-header">
-						<div>
-							<p class="eyebrow" th:text="#{metric.avgLeak}">Avg leak</p>
-							<h2 th:text="#{section.leakTrend}">Leak trend</h2>
-						</div>
+						<h2 th:text="#{section.leakTrend}">Leak trend</h2>
 					</div>
 					<div class="chart-box chart-box-short">
-						<canvas id="leakChart"></canvas>
+						<canvas id="leakChart" role="img" th:aria-label="#{section.leakTrend}"></canvas>
 					</div>
 				</article>
 			</section>
@@ -214,43 +210,31 @@
 			<section class="chart-column dashboard-group mixed-group" data-dashboard-section="trends records">
 				<article class="panel" data-dashboard-section="trends">
 					<div class="panel-header">
-						<div>
-							<p class="eyebrow" th:text="#{section.review}">Review</p>
-							<h2 th:text="#{section.scoreTrend}">Score trend</h2>
-						</div>
+						<h2 th:text="#{section.scoreTrend}">Score trend</h2>
 					</div>
 					<div class="chart-box">
-						<canvas id="scoreChart"></canvas>
+						<canvas id="scoreChart" role="img" th:aria-label="#{section.scoreTrend}"></canvas>
 					</div>
 				</article>
 				<article class="panel" data-dashboard-section="trends">
 					<div class="panel-header">
-						<div>
-							<p class="eyebrow" th:text="#{section.review}">Review</p>
-							<h2 th:text="#{section.scoreBreakdown}">Score breakdown</h2>
-						</div>
+						<h2 th:text="#{section.scoreBreakdown}">Score breakdown</h2>
 					</div>
 					<div class="chart-box">
-						<canvas id="scoreBreakdownChart"></canvas>
+						<canvas id="scoreBreakdownChart" role="img" th:aria-label="#{section.scoreBreakdown}"></canvas>
 					</div>
 				</article>
 				<article class="panel" data-dashboard-section="trends">
 					<div class="panel-header">
-						<div>
-							<p class="eyebrow" th:text="#{chart.maskPairCount}">Mask on/off</p>
-							<h2 th:text="#{section.maskPairTrend}">Mask on/off trend</h2>
-						</div>
+						<h2 th:text="#{section.maskPairTrend}">Mask on/off trend</h2>
 					</div>
 					<div class="chart-box chart-box-short">
-						<canvas id="maskPairChart"></canvas>
+						<canvas id="maskPairChart" role="img" th:aria-label="#{section.maskPairTrend}"></canvas>
 					</div>
 				</article>
 				<article class="panel table-panel" data-dashboard-section="records">
 					<div class="panel-header">
-						<div>
-							<p class="eyebrow" th:text="#{section.details}">Details</p>
-							<h2 th:text="#{section.dailyRecords}">Daily records</h2>
-						</div>
+						<h2 th:text="#{section.dailyRecords}">Daily records</h2>
 					</div>
 					<div class="table-wrap">
 						<table>
